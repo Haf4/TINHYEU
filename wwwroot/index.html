@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Love 💖</title>
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #2b0015 0%, #000 80%);
+            touch-action: manipulation;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        #message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            background: rgba(255,20,147,0.95);
+            padding: 35px;
+            border-radius: 20px;
+            color: white;
+            font-size: 22px;
+            text-align: center;
+            display: none;
+            box-shadow: 0 0 40px hotpink;
+            animation: fadeIn 1s ease forwards;
+            max-width: 90%;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%,-60%)
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%,-50%)
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="message">
+        你的出现让我热爱生活，也让我更爱你。❤️
+        我还记得第一次和你聊天时的那种感觉。自从开始和你聊天的那天起，没有一个晚上我不是想着你入睡的。
+        你问我为什么爱你？说实话，我想不出什么具体的理由。因为从我答应爱你的那一刻起我就知道，只要是你，只要你也真心爱我，我就已经感到很幸福了。
+        在遇到你之前，我曾以为自己不需要任何人，直到遇到了你——那个让我总想变得更好的人。
+        我想陪在这样一个人的身边：当他感到疲惫时，第一个想到的人依然是我。
+        如果以后会有安稳宁静的生活，我希望那份安宁是有你陪在身边。❤️
+        我爱你 —— 我最亲爱的，Jing ❤️
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <audio id="bgmusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8a7e4d4a0.mp3?filename=romantic-background-112190.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        const music = document.getElementById("bgmusic");
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        let time = 0;
+
+        // Particles
+        let particles = [];
+        for (let i = 0; i < 120; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2,
+                speedX: (Math.random() - 0.5) * 0.5,
+                speedY: (Math.random() - 0.5) * 0.5
+            });
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(255,182,193,0.7)";
+                ctx.fill();
+                p.x += p.speedX;
+                p.y += p.speedY;
+
+                if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+            });
+        }
+
+        function drawHeart(x, y, size, glow) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(size, size);
+
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(0, -3, -5, -3, -5, 0);
+            ctx.bezierCurveTo(-5, 3, 0, 5, 0, 8);
+            ctx.bezierCurveTo(0, 5, 5, 3, 5, 0);
+            ctx.bezierCurveTo(5, -3, 0, -3, 0, 0);
+
+            ctx.shadowColor = "hotpink";
+            ctx.shadowBlur = glow;
+            ctx.strokeStyle = "pink";
+            ctx.lineWidth = 0.3;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawRays() {
+            for (let i = 0; i < 40; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const length = Math.random() * canvas.width / 2;
+
+                ctx.beginPath();
+                ctx.moveTo(canvas.width / 2, canvas.height / 2);
+                ctx.lineTo(
+                    canvas.width / 2 + Math.cos(angle) * length,
+                    canvas.height / 2 + Math.sin(angle) * length
+                );
+                ctx.strokeStyle = "rgba(255,182,193,0.15)";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawParticles();
+            drawRays();
+
+            let beat = Math.sin(time * 0.1) * 2;
+
+            for (let i = 1; i < 14; i++) {
+                let scale = i * 4 + beat; // Giảm kích thước trái tim để vừa màn hình
+                drawHeart(canvas.width / 2, canvas.height / 2, scale, 20); // Hiệu ứng trái tim nhỏ hơn
+            }
+
+            time++;
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Nhạc tự động phát
+        window.onload = () => {
+            music.play();
+        };
+
+        // Click
+        canvas.addEventListener("click", () => {
+            document.getElementById("message").style.display = "block";
+            music.paused ? music.play() : music.pause();
+        });
+    </script>
+
+</body>
+</html>
